@@ -1,0 +1,10 @@
+{% load static %}
+<link rel="manifest" href="{% url 'pwa_manifest' %}">
+<meta name="theme-color" content="#1a2744">
+<meta name="application-name" content="BBC Chama">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BBC Chama">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="{% static 'chama/pwa/apple-touch-icon.png' %}">
+<script src="{% static 'chama/pwa/pwa.js' %}" data-key="bbc-chama" defer></script>

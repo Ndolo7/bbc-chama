@@ -1,0 +1,79 @@
+{% extends "chama/base.html" %}
+{% load static %}
+{% block title %}Install the app · BBC Chama{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 960px;">
+    <p class="small fw-semibold text-primary mb-1">For chama members and the treasurer</p>
+    <h1 class="h3 fw-bold">Install BBC Chama on your phone</h1>
+    <p class="text-muted" style="max-width: 640px;">It takes about a minute and no app store. Check who has paid this month, paste an M-Pesa message to record a contribution, and see the totals — right from your home screen.</p>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-8">
+            <div class="btn-group mb-3" role="tablist" aria-label="Phone type">
+                <button type="button" class="btn btn-outline-secondary active" role="tab" aria-selected="true" data-platform="android">Android</button>
+                <button type="button" class="btn btn-outline-secondary" role="tab" aria-selected="false" data-platform="iphone">iPhone</button>
+            </div>
+            <ol class="list-unstyled d-grid gap-2" data-steps="android">
+                <li class="card"><div class="card-body d-flex gap-3"><span class="badge rounded-pill text-bg-dark align-self-start fs-6">1</span><div><div class="fw-semibold"><i class="bi bi-browser-chrome text-primary me-1"></i>Open Chrome</div><div class="small text-muted">Open the <strong>Chrome</strong> browser and go to the address on this page, or scan the QR code with the camera.</div></div></div></li>
+                <li class="card"><div class="card-body d-flex gap-3"><span class="badge rounded-pill text-bg-dark align-self-start fs-6">2</span><div><div class="fw-semibold"><i class="bi bi-box-arrow-in-right text-primary me-1"></i>Sign in</div><div class="small text-muted">Use the username and password you were given.</div></div></div></li>
+                <li class="card"><div class="card-body d-flex gap-3"><span class="badge rounded-pill text-bg-dark align-self-start fs-6">3</span><div><div class="fw-semibold"><i class="bi bi-plus-square text-primary me-1"></i>Install</div><div class="small text-muted">Tap <strong>Install</strong> on the &ldquo;Install the BBC Chama app&rdquo; card. No card? Tap <i class="bi bi-three-dots-vertical" aria-label="menu"></i> (top right) and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>, then <strong>Install</strong>.</div></div></div></li>
+                <li class="card"><div class="card-body d-flex gap-3"><span class="badge rounded-pill text-bg-dark align-self-start fs-6">4</span><div><div class="fw-semibold"><i class="bi bi-check2-circle text-primary me-1"></i>Open it from your home screen</div><div class="small text-muted">Look for the <strong>BBC Chama</strong> icon. It opens full-screen, like a regular app.</div></div></div></li>
+            </ol>
+            <ol class="list-unstyled d-grid gap-2 d-none" data-steps="iphone">
+                <li class="card"><div class="card-body d-flex gap-3"><span class="badge rounded-pill text-bg-dark align-self-start fs-6">1</span><div><div class="fw-semibold"><i class="bi bi-compass text-primary me-1"></i>Open Safari</div><div class="small text-muted">Use <strong>Safari</strong> — iPhones only allow installing from Safari. Go to the address on this page, or scan the QR code with the camera.</div></div></div></li>
+                <li class="card"><div class="card-body d-flex gap-3"><span class="badge rounded-pill text-bg-dark align-self-start fs-6">2</span><div><div class="fw-semibold"><i class="bi bi-box-arrow-in-right text-primary me-1"></i>Sign in</div><div class="small text-muted">Use the username and password you were given.</div></div></div></li>
+                <li class="card"><div class="card-body d-flex gap-3"><span class="badge rounded-pill text-bg-dark align-self-start fs-6">3</span><div><div class="fw-semibold"><i class="bi bi-box-arrow-up text-primary me-1"></i>Tap Share</div><div class="small text-muted">Tap the <i class="bi bi-box-arrow-up" aria-label="Share"></i> <strong>Share</strong> button (bottom of the screen, or top right on iPad).</div></div></div></li>
+                <li class="card"><div class="card-body d-flex gap-3"><span class="badge rounded-pill text-bg-dark align-self-start fs-6">4</span><div><div class="fw-semibold"><i class="bi bi-plus-square text-primary me-1"></i>Add to Home Screen</div><div class="small text-muted">Scroll down, tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>. Open BBC Chama from the new icon.</div></div></div></li>
+            </ol>
+        </div>
+        <div class="col-lg-4">
+            <div class="card text-center"><div class="card-body">
+                <div class="fw-semibold small">Scan to open on your phone</div>
+                <div id="pwaQr" class="mx-auto mt-3 bg-white border rounded p-1" style="width: 180px; height: 180px;" role="img" aria-label="QR code linking to this site"></div>
+                <div class="font-monospace small mt-3 text-break" id="pwaUrl"></div>
+                <div class="small text-muted mt-2">Print this page and pin it where people can see it.</div>
+                <button type="button" class="btn btn-link btn-sm d-print-none" onclick="window.print()">Print this guide</button>
+            </div></div>
+        </div>
+    </div>
+
+    <h2 class="h5 fw-bold mt-5">Good to know</h2>
+    <div class="row g-3 mt-1">
+        <div class="col-sm-6"><div class="card h-100"><div class="card-body"><div class="fw-semibold"><i class="bi bi-wifi text-primary me-1"></i>Use it with internet</div><div class="small text-muted mt-1">Contributions and reports come straight from the chama's records, so the app needs a connection.</div></div></div></div>
+        <div class="col-sm-6"><div class="card h-100"><div class="card-body"><div class="fw-semibold"><i class="bi bi-chat-left-text text-primary me-1"></i>Paste M-Pesa messages</div><div class="small text-muted mt-1">Copy the M-Pesa confirmation SMS and paste it under Add Contribution — the amount, date and code are filled in for you.</div></div></div></div>
+        <div class="col-sm-6"><div class="card h-100"><div class="card-body"><div class="fw-semibold"><i class="bi bi-arrow-repeat text-primary me-1"></i>Updates are automatic</div><div class="small text-muted mt-1">There's nothing to update from a store — the app refreshes itself whenever it's opened online.</div></div></div></div>
+        <div class="col-sm-6"><div class="card h-100"><div class="card-body"><div class="fw-semibold"><i class="bi bi-key text-primary me-1"></i>Sharing a phone?</div><div class="small text-muted mt-1">Log out before handing the phone to someone else.</div></div></div></div>
+    </div>
+
+    <div class="card bg-body-tertiary mt-4"><div class="card-body small">
+        <div class="fw-semibold">Something not working?</div>
+        <ul class="text-muted mb-0 mt-2">
+            <li>No &ldquo;Install&rdquo; option on Android: update Chrome from the Play Store, then reload the page.</li>
+            <li>No &ldquo;Add to Home Screen&rdquo; on iPhone: make sure you opened the link in Safari, not Chrome or WhatsApp&rsquo;s browser.</li>
+            <li>Forgot your password: ask the chama treasurer to reset it.</li>
+        </ul>
+    </div></div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+(function () {
+    var url = window.location.origin + "/";
+    document.getElementById("pwaUrl").textContent = url.replace(/^https?:\/\//, "");
+    try {
+        var qr = qrcode(0, "M");
+        qr.addData(url);
+        qr.make();
+        document.getElementById("pwaQr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 1, scalable: true });
+    } catch (e) { /* QR library unavailable: the address is still shown */ }
+    var tabs = document.querySelectorAll("[data-platform]");
+    function pick(p) {
+        tabs.forEach(function (t) { var on = t.dataset.platform === p; t.classList.toggle("active", on); t.setAttribute("aria-selected", on); });
+        document.querySelectorAll("[data-steps]").forEach(function (l) { l.classList.toggle("d-none", l.dataset.steps !== p); });
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { pick(t.dataset.platform); }); });
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent)) pick("iphone");
+})();
+</script>
+{% endblock %}

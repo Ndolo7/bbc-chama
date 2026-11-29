@@ -4,7 +4,7 @@ from . import views
 app_name = 'chama'
 
 urlpatterns = [
-    path('', views.dashboard, name='dashboard'),
+    path('', views.home, name='dashboard'),
     path('contributions/', views.contributions, name='contributions'),
     path('contributions/add/', views.add_contribution, name='add_contribution'),
     path('contributions/parse/', views.parse_sms, name='parse_sms'),

@@ -1,0 +1,23 @@
+{% load static %}{
+  "name": "BBC Chama",
+  "short_name": "BBC Chama",
+  "description": "Track chama contributions, paste M-Pesa messages and see monthly reports.",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#1a2744",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {"src": "{% static 'chama/pwa/icon-192.png' %}", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "{% static 'chama/pwa/icon-512.png' %}", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "{% static 'chama/pwa/icon-maskable-512.png' %}", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "{% static 'chama/pwa/icon.svg' %}", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ],
+  "shortcuts": [
+    {"name": "Dashboard", "url": "/"},
+    {"name": "Add contribution", "url": "/contributions/add/"},
+    {"name": "Reports", "url": "/reports/"}
+  ]
+}
