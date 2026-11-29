@@ -21,7 +21,10 @@
                 </div>
             </div>
             <div class="mb-4">
-                <label class="form-label" for="password">Password</label>
+                <div class="d-flex justify-content-between align-items-baseline">
+                    <label class="form-label" for="password">Password</label>
+                    <a href="{% url 'password_reset' %}" class="small fw-semibold" style="color:#2f6fd6;">Forgot password?</a>
+                </div>
                 <div class="field">
                     <i class="bi bi-lock"></i>
                     <input type="password" name="password" id="password" class="form-control has-reveal"
@@ -36,7 +39,6 @@
             </button>
             <input type="hidden" name="next" value="{{ next }}">
         </form>
-        <p class="muted small text-center mt-3 mb-0">Forgot your password? Ask the chama treasurer to reset it.</p>
 
         {% if demo_enabled %}
         <div class="divider">or</div>
