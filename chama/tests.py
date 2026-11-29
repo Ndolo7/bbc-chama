@@ -132,3 +132,29 @@ class DemoModeTests(TestCase):
         today = date.today()
         last = date(today.year, today.month, 1) - timedelta(days=1)
         self.assertEqual(parsed['contribution_month'], date(last.year, last.month, 1).isoformat())
+
+
+class InstallableAppTests(TestCase):
+    def test_manifest(self):
+        resp = self.client.get('/manifest.webmanifest')
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp['Content-Type'], 'application/manifest+json')
+        import json
+        data = json.loads(resp.content)
+        self.assertEqual(data['name'], 'BBC Chama')
+        self.assertEqual(data['display'], 'standalone')
+        self.assertTrue(any(i['purpose'] == 'maskable' for i in data['icons']))
+
+    def test_service_worker_served_from_root(self):
+        resp = self.client.get('/sw.js')
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('javascript', resp['Content-Type'])
+        self.assertEqual(resp['Service-Worker-Allowed'], '/')
+        self.assertContains(resp, '/offline/')
+
+    def test_install_guide_and_offline_pages(self):
+        self.assertContains(self.client.get('/install/'), 'Install BBC Chama on your phone')
+        self.assertContains(self.client.get('/offline/'), "You're offline")
+
+    def test_pages_link_the_manifest(self):
+        self.assertContains(self.client.get('/login/'), 'rel="manifest"')
