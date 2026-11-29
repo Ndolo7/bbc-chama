@@ -134,6 +134,38 @@ class DemoModeTests(TestCase):
         self.assertEqual(parsed['contribution_month'], date(last.year, last.month, 1).isoformat())
 
 
+class LandingPageTests(TestCase):
+    def test_visitors_see_landing_page(self):
+        resp = self.client.get(reverse('chama:dashboard'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertTemplateUsed(resp, 'chama/landing.html')
+        self.assertContains(resp, 'Member sign in')
+        self.assertContains(resp, 'Try the demo')
+        # The real paybill and account numbers are for members only.
+        self.assertNotContains(resp, '788367')
+        self.assertNotContains(resp, '80224053')
+
+    @override_settings(DEMO_ENABLED=False)
+    def test_landing_hides_demo_when_disabled(self):
+        self.assertNotContains(self.client.get(reverse('chama:dashboard')), 'Try the demo')
+
+    def test_members_see_dashboard(self):
+        get_user_model().objects.create_user('member', password='pw-12345!')
+        self.client.login(username='member', password='pw-12345!')
+        resp = self.client.get(reverse('chama:dashboard'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertTemplateUsed(resp, 'chama/dashboard.html')
+
+    def test_installed_app_skips_landing(self):
+        resp = self.client.get(reverse('chama:dashboard') + '?source=pwa')
+        self.assertRedirects(resp, '/login/?next=/', fetch_redirect_response=False)
+
+    def test_other_pages_still_require_login(self):
+        resp = self.client.get(reverse('chama:contributions'))
+        self.assertEqual(resp.status_code, 302)
+        self.assertIn('/login/', resp['Location'])
+
+
 class InstallableAppTests(TestCase):
     def test_manifest(self):
         resp = self.client.get('/manifest.webmanifest')
@@ -157,4 +189,5 @@ class InstallableAppTests(TestCase):
         self.assertContains(self.client.get('/offline/'), "You're offline")
 
     def test_pages_link_the_manifest(self):
+        self.assertContains(self.client.get('/'), 'rel="manifest"')
         self.assertContains(self.client.get('/login/'), 'rel="manifest"')

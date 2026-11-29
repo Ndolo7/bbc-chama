@@ -1,0 +1,325 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BBC Chama · Our monthly savings, tracked together</title>
+    <meta name="description" content="BBC Chama tracks every member's monthly contribution to the chama's Cytonn HYF account: paste the M-Pesa SMS, see who has paid, and get reminders and a monthly report by email.">
+    <link rel="icon" type="image/svg+xml" href="{% static 'chama/favicon.svg' %}">
+    {% include "chama/pwa/head.html" %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --navy: #1a2744;
+            --navy-2: #22325a;
+            --gold: #f2b84b;
+            --green: #35b779;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --surface: #f4f6fb;
+        }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: var(--ink); background: #fff; }
+        a { text-decoration: none; }
+        .container-lp { max-width: 1140px; }
+
+        /* Nav */
+        .lp-nav { position: absolute; inset: 0 0 auto 0; z-index: 10; }
+        .lp-brand { color: #fff; font-weight: 700; font-size: 1.15rem; letter-spacing: .3px; }
+        .lp-brand img { width: 34px; height: 34px; border-radius: 9px; }
+        .lp-nav .nav-link-lp { color: rgba(255,255,255,.75); font-size: .92rem; }
+        .lp-nav .nav-link-lp:hover { color: #fff; }
+
+        /* Buttons */
+        .btn-gold { background: var(--gold); color: var(--navy); font-weight: 600; border: 0; }
+        .btn-gold:hover, .btn-gold:focus { background: #f5c66a; color: var(--navy); }
+        .btn-ghost-light { color: #fff; border: 1px solid rgba(255,255,255,.35); font-weight: 600; }
+        .btn-ghost-light:hover, .btn-ghost-light:focus { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.6); }
+
+        /* Hero */
+        .lp-hero {
+            background:
+                radial-gradient(900px 420px at 85% 10%, rgba(242,184,75,.18), transparent 60%),
+                radial-gradient(700px 380px at 0% 100%, rgba(53,183,121,.14), transparent 60%),
+                var(--navy);
+            color: #fff; padding: 8.5rem 0 5.5rem;
+        }
+        .lp-eyebrow { display: inline-flex; align-items: center; gap: .45rem; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+        .lp-hero h1 { font-size: clamp(2.2rem, 5vw, 3.5rem); font-weight: 800; line-height: 1.07; letter-spacing: -.02em; }
+        .lp-hero .lead { color: rgba(255,255,255,.75); font-size: 1.15rem; max-width: 34rem; }
+        .lp-hero-note { color: rgba(255,255,255,.5); font-size: .85rem; }
+
+        /* Mock dashboard */
+        .lp-mock { background: #fff; color: var(--ink); border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.35); overflow: hidden; }
+        .lp-mock-head { background: var(--surface); border-bottom: 1px solid #e5e9f2; padding: .85rem 1.1rem; display: flex; align-items: center; justify-content: space-between; font-size: .85rem; }
+        .lp-mock-dots span { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #d5dbe7; margin-right: 4px; }
+        .lp-mock-body { padding: 1.1rem; }
+        .lp-stat { background: var(--surface); border-radius: 12px; padding: .75rem .9rem; }
+        .lp-stat .v { font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
+        .lp-stat .l { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+        .lp-progress { height: 8px; border-radius: 99px; background: #e8edf5; overflow: hidden; }
+        .lp-progress > div { height: 100%; width: 80%; background: linear-gradient(90deg, var(--green), #5fd19b); border-radius: 99px; }
+        .lp-member { display: flex; align-items: center; gap: .7rem; padding: .55rem 0; border-bottom: 1px dashed #e5e9f2; font-size: .9rem; }
+        .lp-member:last-child { border-bottom: 0; }
+        .lp-avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: .72rem; font-weight: 700; color: var(--navy); background: #e8edf8; flex-shrink: 0; }
+        .lp-pill { font-size: .72rem; font-weight: 600; padding: .2rem .55rem; border-radius: 99px; }
+        .lp-pill.paid { background: rgba(53,183,121,.14); color: #1f8a57; }
+        .lp-pill.due { background: rgba(242,184,75,.2); color: #9a6a0c; }
+
+        /* Sections */
+        .lp-section { padding: 5rem 0; }
+        .lp-section.alt { background: var(--surface); }
+        .lp-kicker { font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #2f6fd6; }
+        .lp-h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 800; letter-spacing: -.015em; }
+        .lp-sub { color: var(--muted); max-width: 38rem; }
+
+        .lp-step { position: relative; background: #fff; border: 1px solid #e5e9f2; border-radius: 16px; padding: 1.5rem; height: 100%; }
+        .lp-step-n { width: 34px; height: 34px; border-radius: 10px; background: var(--navy); color: var(--gold); display: grid; place-items: center; font-weight: 800; }
+        .lp-sms { margin-top: 1rem; background: var(--surface); border-radius: 12px; padding: .75rem .9rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .76rem; color: #334155; line-height: 1.45; }
+
+        .lp-feature { padding: 1.4rem; border-radius: 16px; background: #fff; border: 1px solid #e5e9f2; height: 100%; transition: transform .15s, box-shadow .15s; }
+        .lp-feature:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(26,39,68,.08); }
+        .lp-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 1.2rem; margin-bottom: .9rem; }
+        .lp-icon.navy { background: rgba(26,39,68,.08); color: var(--navy); }
+        .lp-icon.gold { background: rgba(242,184,75,.18); color: #a26f08; }
+        .lp-icon.green { background: rgba(53,183,121,.14); color: #1f8a57; }
+        .lp-feature p { color: var(--muted); font-size: .93rem; margin: 0; }
+
+        /* Calendar */
+        .lp-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; width: 100%; max-width: 360px; }
+        .lp-cal span { aspect-ratio: 1; border-radius: 8px; display: grid; place-items: center; font-size: .8rem; font-weight: 600; background: #fff; border: 1px solid #e5e9f2; color: #94a3b8; }
+        .lp-cal span.report { background: var(--navy); color: var(--gold); border-color: var(--navy); }
+        .lp-cal span.remind { background: rgba(242,184,75,.22); color: #8a5c07; border-color: transparent; }
+        .lp-cal span.last { background: #e2574c; color: #fff; border-color: transparent; }
+        .lp-legend { display: flex; align-items: flex-start; gap: .8rem; margin-bottom: 1.1rem; }
+        .lp-legend i { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; margin-top: .3rem; }
+
+        /* CTA */
+        .lp-cta { background: var(--navy); color: #fff; border-radius: 24px; padding: 3rem 2rem; position: relative; overflow: hidden; }
+        .lp-cta::after { content: ""; position: absolute; width: 320px; height: 320px; right: -80px; top: -120px; background: radial-gradient(circle, rgba(242,184,75,.28), transparent 65%); }
+        .lp-cta p { color: rgba(255,255,255,.7); }
+
+        footer { color: var(--muted); font-size: .88rem; }
+        footer a { color: var(--muted); }
+        footer a:hover { color: var(--ink); }
+    </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="lp-nav">
+    <div class="container container-lp d-flex align-items-center justify-content-between py-3">
+        <a class="lp-brand d-flex align-items-center gap-2" href="{% url 'chama:dashboard' %}">
+            <img src="{% static 'chama/favicon.svg' %}" alt="">BBC Chama
+        </a>
+        <div class="d-flex align-items-center gap-2 gap-sm-3">
+            <a class="nav-link-lp d-none d-md-inline" href="#how">How it works</a>
+            <a class="nav-link-lp d-none d-md-inline" href="#features">Features</a>
+            <a class="nav-link-lp d-none d-sm-inline" href="{% url 'pwa_install' %}">Install the app</a>
+            <a class="btn btn-sm btn-gold px-3" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right me-1"></i>Sign in</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero -->
+<header class="lp-hero">
+    <div class="container container-lp">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="lp-eyebrow"><i class="bi bi-piggy-bank-fill"></i> Saving together, month by month</span>
+                <h1 class="mt-3 mb-3">Every shilling in the chama, accounted for.</h1>
+                <p class="lead mb-4">
+                    BBC Chama keeps track of each member's monthly contribution to our Cytonn HYF account.
+                    Paste the M-Pesa message, and everyone can see who has paid, what's outstanding and how the pot is growing.
+                </p>
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <a href="{% url 'login' %}" class="btn btn-lg btn-gold px-4"><i class="bi bi-box-arrow-in-right me-2"></i>Member sign in</a>
+                    {% if demo_enabled %}
+                    <form method="post" action="{% url 'demo_login' %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-lg btn-ghost-light px-4 w-100"><i class="bi bi-play-circle me-2"></i>Try the demo</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% if demo_enabled %}
+                <p class="lp-hero-note mt-3 mb-0">The demo uses fictional members and figures in a separate database — no sign-up needed.</p>
+                {% endif %}
+            </div>
+            <div class="col-lg-6">
+                <div class="lp-mock" aria-hidden="true">
+                    <div class="lp-mock-head">
+                        <span class="lp-mock-dots"><span></span><span></span><span></span></span>
+                        <strong>Dashboard · this month</strong>
+                        <span class="text-muted small">Sample data</span>
+                    </div>
+                    <div class="lp-mock-body">
+                        <div class="row g-2 mb-3">
+                            <div class="col-4"><div class="lp-stat"><div class="l">Collected</div><div class="v text-success">20,000</div></div></div>
+                            <div class="col-4"><div class="lp-stat"><div class="l">Paid</div><div class="v" style="color:var(--navy)">4 / 5</div></div></div>
+                            <div class="col-4"><div class="lp-stat"><div class="l">Pending</div><div class="v" style="color:#c0841a">5,000</div></div></div>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted mb-1"><span>Monthly target</span><span>80%</span></div>
+                        <div class="lp-progress mb-3"><div></div></div>
+                        <div class="lp-member"><span class="lp-avatar">AW</span><span class="flex-grow-1">Amina Wanjiru</span><span class="text-muted small d-none d-sm-inline">3rd · QK8F2L1M</span><span class="lp-pill paid"><i class="bi bi-check-lg"></i> Paid</span></div>
+                        <div class="lp-member"><span class="lp-avatar">BO</span><span class="flex-grow-1">Brian Otieno</span><span class="text-muted small d-none d-sm-inline">5th · QK5T9D3A</span><span class="lp-pill paid"><i class="bi bi-check-lg"></i> Paid</span></div>
+                        <div class="lp-member"><span class="lp-avatar">FM</span><span class="flex-grow-1">Faith Mwangi</span><span class="text-muted small d-none d-sm-inline">8th · QK2R7H6C</span><span class="lp-pill paid"><i class="bi bi-check-lg"></i> Paid</span></div>
+                        <div class="lp-member"><span class="lp-avatar">KK</span><span class="flex-grow-1">Kevin Kiprop</span><span class="text-muted small d-none d-sm-inline">9th · QK7W4B8E</span><span class="lp-pill paid"><i class="bi bi-check-lg"></i> Paid</span></div>
+                        <div class="lp-member"><span class="lp-avatar">GA</span><span class="flex-grow-1">Grace Achieng</span><span class="text-muted small d-none d-sm-inline">Reminder sent</span><span class="lp-pill due"><i class="bi bi-clock"></i> Due</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- How it works -->
+<section class="lp-section" id="how">
+    <div class="container container-lp">
+        <div class="lp-kicker">How it works</div>
+        <h2 class="lp-h2 mt-2">From M-Pesa message to monthly report</h2>
+        <p class="lp-sub mb-5">No spreadsheets and no chasing screenshots in the WhatsApp group. Three steps, and everyone sees the same numbers.</p>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="lp-step">
+                    <div class="lp-step-n">1</div>
+                    <h3 class="h5 fw-bold mt-3">Pay your contribution</h3>
+                    <p class="text-muted mb-0">Each member pays into the chama's Cytonn HYF account through the M-Pesa paybill, as usual. Members can see the paybill and account number after signing in.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="lp-step">
+                    <div class="lp-step-n">2</div>
+                    <h3 class="h5 fw-bold mt-3">Paste the confirmation SMS</h3>
+                    <p class="text-muted mb-0">Copy the M-Pesa or Cytonn message into BBC Chama. The code, amount and date are read for you, and duplicates are caught.</p>
+                    <div class="lp-sms">QK8F2L1M Confirmed. Ksh5,000.00 sent to CYTONN… on 3/11/26 at 9:14 AM.</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="lp-step">
+                    <div class="lp-step-n">3</div>
+                    <h3 class="h5 fw-bold mt-3">See where the month stands</h3>
+                    <p class="text-muted mb-0">The dashboard shows who has paid, what is still outstanding against the monthly target, and the running total since the chama started.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="lp-section alt" id="features">
+    <div class="container container-lp">
+        <div class="lp-kicker">What's inside</div>
+        <h2 class="lp-h2 mt-2">Built around how our chama actually works</h2>
+        <p class="lp-sub mb-5">One contribution per member per month, a monthly target, and a clear record of every payment.</p>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="lp-feature">
+                    <div class="lp-icon gold"><i class="bi bi-chat-left-text"></i></div>
+                    <h3 class="h6 fw-bold">Reads M-Pesa and Cytonn messages</h3>
+                    <p>Understands M-Pesa confirmations, M-Pesa app payments and Cytonn deposit messages, so recording a payment takes seconds.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="lp-feature">
+                    <div class="lp-icon green"><i class="bi bi-calendar-check"></i></div>
+                    <h3 class="h6 fw-bold">Monthly status at a glance</h3>
+                    <p>Step through any month to see paid and unpaid members, the amount collected and what is still expected.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="lp-feature">
+                    <div class="lp-icon navy"><i class="bi bi-bar-chart-line"></i></div>
+                    <h3 class="h6 fw-bold">Reports by member and year</h3>
+                    <p>Each member's full history and total contributed, plus charts for every year since the chama began.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="lp-feature">
+                    <div class="lp-icon gold"><i class="bi bi-envelope-paper"></i></div>
+                    <h3 class="h6 fw-bold">Reminders by email</h3>
+                    <p>Members who haven't paid get a friendly reminder automatically. Nobody has to be the one doing the chasing.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="lp-feature">
+                    <div class="lp-icon green"><i class="bi bi-file-earmark-bar-graph"></i></div>
+                    <h3 class="h6 fw-bold">A monthly report for everyone</h3>
+                    <p>On the 1st, every member receives a summary of the month just closed, so the whole group stays informed.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="lp-feature">
+                    <div class="lp-icon navy"><i class="bi bi-shield-lock"></i></div>
+                    <h3 class="h6 fw-bold">Private to members</h3>
+                    <p>Only members can sign in to see real figures. The public demo runs on a separate database with made-up data.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Reminder calendar -->
+<section class="lp-section">
+    <div class="container container-lp">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="lp-kicker">The monthly rhythm</div>
+                <h2 class="lp-h2 mt-2">Reminders that run themselves</h2>
+                <p class="lp-sub mb-4">Emails go out on a fixed schedule every month, so contributions stay on track without anyone sending awkward messages.</p>
+                <div class="lp-legend"><i style="background:var(--navy)"></i><div><strong>1st — Monthly report.</strong> <span class="text-muted">Everyone gets the summary for the month that just closed.</span></div></div>
+                <div class="lp-legend"><i style="background:rgba(242,184,75,.5)"></i><div><strong>3rd to 15th — Reminders.</strong> <span class="text-muted">Members still owing for last month get a daily nudge.</span></div></div>
+                <div class="lp-legend"><i style="background:#e2574c"></i><div><strong>28th — Last call.</strong> <span class="text-muted">A final reminder to anyone who hasn't paid for the current month.</span></div></div>
+            </div>
+            <div class="col-lg-6 d-flex justify-content-lg-center">
+                <div class="lp-cal" aria-hidden="true">
+                    <span class="report">1</span><span>2</span><span class="remind">3</span><span class="remind">4</span><span class="remind">5</span><span class="remind">6</span><span class="remind">7</span>
+                    <span class="remind">8</span><span class="remind">9</span><span class="remind">10</span><span class="remind">11</span><span class="remind">12</span><span class="remind">13</span><span class="remind">14</span>
+                    <span class="remind">15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span>
+                    <span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span class="last">28</span>
+                    <span>29</span><span>30</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="pb-5">
+    <div class="container container-lp">
+        <div class="lp-cta">
+            <div class="row align-items-center g-4 position-relative" style="z-index:1">
+                <div class="col-lg-7">
+                    <h2 class="h3 fw-bold mb-2">Already a member?</h2>
+                    <p class="mb-0">Sign in to record a contribution, check this month's status or download your history.{% if demo_enabled %} Just curious? The demo is open to everyone.{% endif %}</p>
+                </div>
+                <div class="col-lg-5 d-flex flex-column flex-sm-row gap-2 justify-content-lg-end">
+                    <a href="{% url 'login' %}" class="btn btn-lg btn-gold px-4"><i class="bi bi-box-arrow-in-right me-2"></i>Sign in</a>
+                    {% if demo_enabled %}
+                    <form method="post" action="{% url 'demo_login' %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-lg btn-ghost-light px-4 w-100"><i class="bi bi-play-circle me-2"></i>Try the demo</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="border-top py-4">
+    <div class="container container-lp d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">
+        <div class="d-flex align-items-center gap-2">
+            <img src="{% static 'chama/favicon.svg' %}" alt="" width="24" height="24">
+            <strong class="text-body">BBC Chama</strong>
+            <span>&copy; {% now "Y" %} · Cytonn HYF tracker</span>
+        </div>
+        <div class="d-flex gap-4">
+            <a href="#how">How it works</a>
+            <a href="{% url 'pwa_install' %}">Install the app</a>
+            <a href="{% url 'login' %}">Sign in</a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

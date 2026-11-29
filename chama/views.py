@@ -63,6 +63,19 @@ def demo_login(request):
     return redirect('chama:dashboard')
 
 
+def home(request):
+    """Public landing page for visitors; the dashboard for signed-in members.
+
+    The installed phone app opens at ``/?source=pwa``: visitors there skip the
+    landing page and go straight to sign-in.
+    """
+    if request.user.is_authenticated:
+        return dashboard(request)
+    if request.GET.get('source') == 'pwa':
+        return redirect(f"{settings.LOGIN_URL}?next=/")
+    return render(request, 'chama/landing.html')
+
+
 @login_required
 def dashboard(request):
     today = date.today()
