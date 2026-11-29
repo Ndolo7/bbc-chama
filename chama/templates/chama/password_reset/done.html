@@ -1,0 +1,12 @@
+{% extends "chama/auth_base.html" %}
+{% block title %}Check your email{% endblock %}
+{% block card %}
+        <div class="status-icon green"><i class="bi bi-envelope-check"></i></div>
+        <h1 class="mb-1">Check your email</h1>
+        <p class="muted mb-3">If that address belongs to a BBC Chama account, a link to reset your password is on its way. It can take a minute or two to arrive.</p>
+        <p class="muted small mb-4">Nothing after a few minutes? Check your spam folder, make sure you used the email the treasurer has on file, or ask the treasurer for help.</p>
+        <a href="{% url 'login' %}" class="btn btn-navy w-100">Back to sign in</a>
+        <div class="links d-flex justify-content-center gap-4 mt-4 pt-3 border-top">
+            <a href="{% url 'password_reset' %}"><i class="bi bi-arrow-repeat me-1"></i>Try a different email</a>
+        </div>
+{% endblock %}

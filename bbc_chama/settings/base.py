@@ -73,6 +73,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/login/'
+# Password reset links work once and expire after this many seconds (Django's default is 3 days)
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 2
 
 # ── Email (Brevo API via anymail) ───────────────────────────────────────────
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='BBC Chama <noreply@example.com>')

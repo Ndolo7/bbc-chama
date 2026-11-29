@@ -1,0 +1,8 @@
+{% extends "chama/auth_base.html" %}
+{% block title %}Password changed{% endblock %}
+{% block card %}
+        <div class="status-icon green"><i class="bi bi-check2-circle"></i></div>
+        <h1 class="mb-1">Password changed</h1>
+        <p class="muted mb-4">Your new password is saved. Sign in with it now.</p>
+        <a href="{% url 'login' %}" class="btn btn-navy w-100">Sign in <i class="bi bi-arrow-right ms-1"></i></a>
+{% endblock %}

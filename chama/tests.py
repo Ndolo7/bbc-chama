@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -191,3 +192,66 @@ class InstallableAppTests(TestCase):
     def test_pages_link_the_manifest(self):
         self.assertContains(self.client.get('/'), 'rel="manifest"')
         self.assertContains(self.client.get('/login/'), 'rel="manifest"')
+
+
+@override_settings(APP_URL='https://chama.example.com/')
+class PasswordResetTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user('wanjiru', email='wanjiru@example.com', password='old-pass-123!')
+
+    def request_reset(self, email='wanjiru@example.com'):
+        return self.client.post(reverse('password_reset'), {'email': email})
+
+    def reset_path(self):
+        import re
+        body = mail.outbox[-1].body
+        url = re.search(r'https://chama\.example\.com(/reset/\S+/)', body)
+        self.assertIsNotNone(url, body)
+        return url.group(1)
+
+    def test_login_page_links_to_reset(self):
+        self.assertContains(self.client.get(reverse('login')), reverse('password_reset'))
+
+    def test_sends_email_with_link_on_app_url(self):
+        resp = self.request_reset()
+        self.assertRedirects(resp, reverse('password_reset_done'))
+        self.assertEqual(len(mail.outbox), 1)
+        msg = mail.outbox[0]
+        self.assertEqual(msg.to, ['wanjiru@example.com'])
+        self.assertEqual(msg.subject, 'Reset your BBC Chama password')
+        self.assertIn('expires in 2 hours', msg.body)
+        html = msg.alternatives[0][0]
+        self.assertIn('https://chama.example.com/reset/', html)
+
+    @override_settings(ALLOWED_HOSTS=['*'])
+    def test_link_is_not_built_from_host_header(self):
+        self.client.post(reverse('password_reset'), {'email': 'wanjiru@example.com'}, HTTP_HOST='evil.example')
+        self.assertNotIn('evil.example', mail.outbox[0].body)
+
+    def test_unknown_email_looks_the_same_but_sends_nothing(self):
+        resp = self.request_reset('nobody@example.com')
+        self.assertRedirects(resp, reverse('password_reset_done'))
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_link_sets_new_password_once(self):
+        self.request_reset()
+        path = self.reset_path()
+        form_page = self.client.get(path, follow=True)
+        self.assertContains(form_page, 'Choose a new password')
+        set_url = form_page.redirect_chain[-1][0]
+        resp = self.client.post(set_url, {'new_password1': 'fresh-Pass-987', 'new_password2': 'fresh-Pass-987'})
+        self.assertRedirects(resp, reverse('password_reset_complete'))
+        self.assertTrue(self.client.login(username='wanjiru', password='fresh-Pass-987'))
+        self.client.logout()
+        # The link is single-use.
+        self.assertContains(self.client.get(path, follow=True), 'This link has expired')
+
+    def test_mismatched_passwords_show_error(self):
+        self.request_reset()
+        set_url = self.client.get(self.reset_path(), follow=True).redirect_chain[-1][0]
+        resp = self.client.post(set_url, {'new_password1': 'fresh-Pass-987', 'new_password2': 'other-Pass-987'})
+        self.assertContains(resp, 'didn’t match')
+
+    def test_bad_link_shows_expired_page(self):
+        resp = self.client.get(reverse('password_reset_confirm', kwargs={'uidb64': 'MQ', 'token': 'bad-token'}))
+        self.assertContains(resp, 'This link has expired')
